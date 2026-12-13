@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>中央突破 ～BREAKING CENTRAL～ v1.15</title>
-<meta name="description" content="奇数文字でつないで敵をたおそう。真ん中が『ー』『ん』は罠！ 無料・登録なし">
-<meta property="og:title" content="中央突破 ～BREAKING CENTRAL～｜真ん中が罠の奇数しりとり">
-<meta property="og:description" content="奇数文字でつないで敵をたおそう。真ん中が『ー』『ん』は罠！ 無料・登録なし">
+<title>中央突破 ～BREAKING CENTRAL～ v1.16</title>
+<meta name="description" content="真ん中しりとり。奇数文字でつないで敵をたおそう。真ん中が『ー』『ん』は罠！ 無料・登録なし">
+<meta property="og:title" content="中央突破 ～BREAKING CENTRAL～｜真ん中しりとり">
+<meta property="og:description" content="真ん中しりとり。奇数文字でつないで敵をたおそう。真ん中が『ー』『ん』は罠！ 無料・登録なし">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thedivinearc-ai.github.io/breaking-central/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="中央突破 ～BREAKING CENTRAL～｜真ん中が罠の奇数しりとり">
-<meta name="twitter:description" content="奇数文字でつないで敵をたおそう。真ん中が『ー』『ん』は罠！ 無料・登録なし">
+<meta name="twitter:title" content="中央突破 ～BREAKING CENTRAL～｜真ん中しりとり">
+<meta name="twitter:description" content="真ん中しりとり。奇数文字でつないで敵をたおそう。真ん中が『ー』『ん』は罠！ 無料・登録なし">
 <style>
 :root{
   --bg:#fdf1f4; --bg2:#e2edfb; --card:#fffdfd; --ink:#2b3350; --sub:#5c6584;
@@ -400,8 +400,8 @@ footer{text-align:center;color:var(--sub);font-size:13px;font-weight:700;padding
     alt="日本の武将と侍軍団、海外の騎士団が中央で剣を交えて突撃し合うイラスト">
   <h1><span class="odd">中央</span>突破</h1>
   <p class="eng-title">～BREAKING CENTRAL～</p>
-  <p class="subtitle">奇数しりとり</p>
-  <span class="ver">v1.15</span>
+  <p class="subtitle">真ん中しりとり</p>
+  <span class="ver">v1.16</span>
   <p class="tagline">奇数文字でつないで敵をたおそう。<br>真ん中が <b>「ー」「ん」</b> は罠！</p>
 </header>
 
@@ -664,6 +664,7 @@ footer{text-align:center;color:var(--sub);font-size:13px;font-weight:700;padding
   <div class="card home-card">
     <details>
       <summary>更新履歴</summary>
+      <p class="muted"><b>v1.16</b>：サブタイトルを『真ん中しりとり』にしました。</p>
       <p class="muted"><b>v1.15</b>：プレイ記録のサーバー保存に対応しました（同意した人だけ）。</p>
       <p class="muted"><b>v1.14</b>：ことばを1つ増やしました。</p>
       <p class="muted"><b>v1.13</b>：ことばの判定を直しました。</p>
@@ -793,7 +794,7 @@ footer{text-align:center;color:var(--sub);font-size:13px;font-weight:700;padding
   </div>
 </section>
 
-<footer>中央突破 ～BREAKING CENTRAL～（奇数しりとり） v1.15 ／ 無料：初級〜上級　超級・極級は980円パス（準備中）</footer>
+<footer>中央突破 ～BREAKING CENTRAL～（真ん中しりとり） v1.16 ／ 無料：初級〜上級　超級・極級は980円パス（準備中）</footer>
 </div>
 <div class="toast hidden" id="toast" role="status"></div>
 <div class="dialog-backdrop hidden" id="confirm-dialog">
@@ -824,7 +825,7 @@ var GA_MEASUREMENT_ID = "G-5BR0HXQNEJ";
 var SERVER_PLAYS_URL = "https://firestore.googleapis.com/v1/projects/futsuname-shindan/databases/(default)/documents/breaking_central_plays";
 
 var SAVE_KEY = "kisuu-shiritori-save-v1";
-var VERSION = "v1.15";
+var VERSION = "v1.16";
 var SHARE_URL = "https://thedivinearc-ai.github.io/breaking-central/";
 function shareSuffix(daily){
   return "\n"+SHARE_URL+"?utm_source=x&utm_medium=share&utm_campaign="+
@@ -1507,7 +1508,7 @@ $("record-to-save-btn").addEventListener("click", function(){
 });
 document.querySelectorAll("[data-locked-mode]").forEach(function(btn){
   btn.addEventListener("click", function(){
-    $("mode-msg").textContent = btn.dataset.lockedMode+"は近日追加／拡張パック予定です。v1.15は「ひらがな／カタカナ」で遊んでね。";
+    $("mode-msg").textContent = btn.dataset.lockedMode+"は近日追加／拡張パック予定です。"+VERSION+"は「ひらがな／カタカナ」で遊んでね。";
     track("locked_mode_tap",{mode:btn.dataset.lockedMode});
   });
 });
@@ -2633,14 +2634,14 @@ function endBattle(won, cause, detail){
           ? b.dailyStreakAfter : displayStreak())+"日" : "")+
       (b.newDailyTitles.length ? "／称号「"+
         b.newDailyTitles.map(dailyTitleName).join("」「")+"」獲得" : "")+
-      " 真ん中が「ー」「ん」は罠 #中央突破 #奇数しりとり"+shareSuffix(true);
+      " 真ん中が「ー」「ん」は罠 #中央突破 #真ん中しりとり"+shareSuffix(true);
   }else{
     b.resultText="【中央突破 ～BREAKING CENTRAL～ "+VERSION+"】"+playerName()+"は"+
       (b.theme?b.theme.name+"（"+b.grade.name+"）で":b.grade.name+"で")+
       b.enemy.name+"に"+(won?"勝利":"敗北")+"！ "+b.chain+"連鎖／"+causeText+
       (b.superTrial?"（超級おためし1戦・セーブなし）":
         b.trial?"（セーブなし試し遊び）":"")+
-      " 真ん中が「ー」「ん」は罠 #中央突破 #奇数しりとり"+shareSuffix(false);
+      " 真ん中が「ー」「ん」は罠 #中央突破 #真ん中しりとり"+shareSuffix(false);
   }
   /* 結果からの次の一歩（押し売り・誇大表現なし） */
   $("pass-guide-result").classList.toggle("hidden", !b.superTrial);
@@ -2964,7 +2965,7 @@ function drawResultCard(b){
   ctx.fillStyle="#2b3350"; ctx.font="900 56px "+font;
   ctx.fillText("中央突破 ～BREAKING CENTRAL～",600,112);
   ctx.fillStyle="#0a8a7d"; ctx.font="900 27px "+font;
-  ctx.fillText("奇 数 し り と り　"+VERSION,600,158);
+  ctx.fillText("真 ん 中 し り と り　"+VERSION,600,158);
   /* 敵の顔 */
   ctx.fillStyle=b.enemy.color||"#f2b04a";
   ctx.beginPath(); ctx.arc(292,352,128,0,Math.PI*2); ctx.fill();
