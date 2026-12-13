@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>中央突破 ～BREAKING CENTRAL～ v1.13</title>
+<title>中央突破 ～BREAKING CENTRAL～ v1.14</title>
 <meta name="description" content="奇数文字でつないで敵をたおそう。真ん中が『ー』『ん』は罠！ 無料・登録なし">
 <meta property="og:title" content="中央突破 ～BREAKING CENTRAL～｜真ん中が罠の奇数しりとり">
 <meta property="og:description" content="奇数文字でつないで敵をたおそう。真ん中が『ー』『ん』は罠！ 無料・登録なし">
@@ -401,7 +401,7 @@ footer{text-align:center;color:var(--sub);font-size:13px;font-weight:700;padding
   <h1><span class="odd">中央</span>突破</h1>
   <p class="eng-title">～BREAKING CENTRAL～</p>
   <p class="subtitle">奇数しりとり</p>
-  <span class="ver">v1.13</span>
+  <span class="ver">v1.14</span>
   <p class="tagline">奇数文字でつないで敵をたおそう。<br>真ん中が <b>「ー」「ん」</b> は罠！</p>
 </header>
 
@@ -664,6 +664,7 @@ footer{text-align:center;color:var(--sub);font-size:13px;font-weight:700;padding
   <div class="card home-card">
     <details>
       <summary>更新履歴</summary>
+      <p class="muted"><b>v1.14</b>：ことばを1つ増やしました。</p>
       <p class="muted"><b>v1.13</b>：ことばの判定を直しました。</p>
       <p class="muted"><b>v1.12</b>：ことばを増やしました。判定できることばが増えて、敵も新しいことばを出すようになりました。</p>
       <p class="muted"><b>v1.11</b>：公開先を移しました。シェア文・結果カード・共有カードのURLも新しい公開先に合わせました。セーブは住所ごとに別になるため、前の住所で遊んでいた記録は「セーブ」タブの引き継ぎコードで移せます。</p>
@@ -789,7 +790,7 @@ footer{text-align:center;color:var(--sub);font-size:13px;font-weight:700;padding
   </div>
 </section>
 
-<footer>中央突破 ～BREAKING CENTRAL～（奇数しりとり） v1.13 ／ 無料：初級〜上級　超級・極級は980円パス（準備中）</footer>
+<footer>中央突破 ～BREAKING CENTRAL～（奇数しりとり） v1.14 ／ 無料：初級〜上級　超級・極級は980円パス（準備中）</footer>
 </div>
 <div class="toast hidden" id="toast" role="status"></div>
 <div class="dialog-backdrop hidden" id="confirm-dialog">
@@ -814,7 +815,7 @@ footer{text-align:center;color:var(--sub);font-size:13px;font-weight:700;padding
 var GA_MEASUREMENT_ID = "G-5BR0HXQNEJ";
 
 var SAVE_KEY = "kisuu-shiritori-save-v1";
-var VERSION = "v1.13";
+var VERSION = "v1.14";
 var SHARE_URL = "https://thedivinearc-ai.github.io/breaking-central/";
 function shareSuffix(daily){
   return "\n"+SHARE_URL+"?utm_source=x&utm_medium=share&utm_campaign="+
@@ -982,6 +983,15 @@ var JUDGE_ADD_WORDS3 = "ぎゅう,じゅう,げんきだま,ぶたいうら,ざ�
 JUDGE_ADD_WORDS3.forEach(function(raw){
   var w=normalizeKana(raw);
   if(isValidBankWord(w)) DICTIONARY[w]=1;
+});
+/* v1.14 ことばを1つ追加（判定用辞書とCPU用バンクの両方へ。
+   LEGACY_BANK＝今日のボスの開始単語プールには混ぜない）。 */
+["ばすたいむ"].forEach(function(raw){
+  var w=normalizeKana(raw);
+  if(isValidBankWord(w)){
+    DICTIONARY[w]=1;
+    if(BANK.indexOf(w)<0) BANK.push(w);
+  }
 });
 function displayWord(w){ return KATAKANA_WORDS[w] ? toKatakana(w) : w; }
 
@@ -1351,7 +1361,7 @@ $("record-to-save-btn").addEventListener("click", function(){
 });
 document.querySelectorAll("[data-locked-mode]").forEach(function(btn){
   btn.addEventListener("click", function(){
-    $("mode-msg").textContent = btn.dataset.lockedMode+"は近日追加／拡張パック予定です。v1.13は「ひらがな／カタカナ」で遊んでね。";
+    $("mode-msg").textContent = btn.dataset.lockedMode+"は近日追加／拡張パック予定です。v1.14は「ひらがな／カタカナ」で遊んでね。";
     track("locked_mode_tap",{mode:btn.dataset.lockedMode});
   });
 });
