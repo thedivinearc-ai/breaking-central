@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>中央突破 ～BREAKING CENTRAL～ v1.14</title>
+<title>中央突破 ～BREAKING CENTRAL～ v1.15</title>
 <meta name="description" content="奇数文字でつないで敵をたおそう。真ん中が『ー』『ん』は罠！ 無料・登録なし">
 <meta property="og:title" content="中央突破 ～BREAKING CENTRAL～｜真ん中が罠の奇数しりとり">
 <meta property="og:description" content="奇数文字でつないで敵をたおそう。真ん中が『ー』『ん』は罠！ 無料・登録なし">
@@ -401,7 +401,7 @@ footer{text-align:center;color:var(--sub);font-size:13px;font-weight:700;padding
   <h1><span class="odd">中央</span>突破</h1>
   <p class="eng-title">～BREAKING CENTRAL～</p>
   <p class="subtitle">奇数しりとり</p>
-  <span class="ver">v1.14</span>
+  <span class="ver">v1.15</span>
   <p class="tagline">奇数文字でつないで敵をたおそう。<br>真ん中が <b>「ー」「ん」</b> は罠！</p>
 </header>
 
@@ -664,6 +664,7 @@ footer{text-align:center;color:var(--sub);font-size:13px;font-weight:700;padding
   <div class="card home-card">
     <details>
       <summary>更新履歴</summary>
+      <p class="muted"><b>v1.15</b>：プレイ記録のサーバー保存に対応しました（同意した人だけ）。</p>
       <p class="muted"><b>v1.14</b>：ことばを1つ増やしました。</p>
       <p class="muted"><b>v1.13</b>：ことばの判定を直しました。</p>
       <p class="muted"><b>v1.12</b>：ことばを増やしました。判定できることばが増えて、敵も新しいことばを出すようになりました。</p>
@@ -730,14 +731,16 @@ footer{text-align:center;color:var(--sub);font-size:13px;font-weight:700;padding
     <h3>集めている情報</h3>
     <p class="muted">ゲームを良くするために、次の情報をこの端末に記録しています。
     アクセス解析（GA4）へは<b>プレイヤー名を送らず</b>、匿名IDと回数・日時などの集計だけを送ります。
+    サーバー記録は、下の同意をオンにした人だけ、プレイ終了ごとに名前・日時・累計回数・勝敗などを運営のサーバーへ送ります。
     オフラインの間は端末に溜めて、オンラインに戻ったときにまとめて送ります。</p>
     <ul class="info-list" id="collected-info"></ul>
     <h3>サーバー集計への同意</h3>
     <div class="consent-row">
       <div class="c-text">
         <div class="c-title" id="consent-label">名前・匿名ID・プレイ記録をサーバーへ送る</div>
-        <div class="muted" id="consent-desc">将来のランキング・集計用です。オンにすると、プレイ日時・プレイヤー名・匿名ID・累計回数などを送る準備としてこの端末のキューに溜めます。
-        現在は送信先が未実装のため、<b>オンでも外部へは送信されません</b>。いつでもオフに戻せます。</div>
+        <div class="muted" id="consent-desc">オンにすると、名前・日時・プレイ記録が運営のサーバーに送られます。
+        プレイ終了ごとに1件、プレイヤー名・匿名ID・日時・級・敵・勝敗・連鎖・累計回数などを送ります。
+        試し遊び・超級おためしでは名前を送りません。オフの間は一切送らず、いつでもオフに戻せます（未送信分も消えます）。</div>
       </div>
       <button type="button" class="switch" id="consent-toggle" role="switch" aria-checked="false"
         aria-labelledby="consent-label"><span class="knob"></span></button>
@@ -790,7 +793,7 @@ footer{text-align:center;color:var(--sub);font-size:13px;font-weight:700;padding
   </div>
 </section>
 
-<footer>中央突破 ～BREAKING CENTRAL～（奇数しりとり） v1.14 ／ 無料：初級〜上級　超級・極級は980円パス（準備中）</footer>
+<footer>中央突破 ～BREAKING CENTRAL～（奇数しりとり） v1.15 ／ 無料：初級〜上級　超級・極級は980円パス（準備中）</footer>
 </div>
 <div class="toast hidden" id="toast" role="status"></div>
 <div class="dialog-backdrop hidden" id="confirm-dialog">
@@ -809,13 +812,19 @@ footer{text-align:center;color:var(--sub);font-size:13px;font-weight:700;padding
 /* ============================================================
    アナリティクス設定: GA4測定ID（中央突破専用プロパティ）。
    Web版・ローカル版（単一HTML）とも同じ測定IDへgtag送信する。
-   プレイヤー名は送らない。オフライン時はキューに溜めて
+   GA4へプレイヤー名は送らない。オフライン時はキューに溜めて
    オンライン復帰時にまとめて送る。
+   サーバー記録（v1.15）: 記録画面の同意トグル（初期オフ）を
+   オンにした人だけ、プレイ終了ごとに1件、Firestore REST APIへ
+   fetchで書き込む（SDKは使わない）。試し遊び・超級おためしは
+   名前を送らない。送信失敗・オフライン時は既存キュー
+   （analytics.serverQueue）に溜めてオンライン復帰時に送る。
    ============================================================ */
 var GA_MEASUREMENT_ID = "G-5BR0HXQNEJ";
+var SERVER_PLAYS_URL = "https://firestore.googleapis.com/v1/projects/futsuname-shindan/databases/(default)/documents/breaking_central_plays";
 
 var SAVE_KEY = "kisuu-shiritori-save-v1";
-var VERSION = "v1.14";
+var VERSION = "v1.15";
 var SHARE_URL = "https://thedivinearc-ai.github.io/breaking-central/";
 function shareSuffix(daily){
   return "\n"+SHARE_URL+"?utm_source=x&utm_medium=share&utm_campaign="+
@@ -1179,7 +1188,12 @@ function sanitizeSave(raw){
     if(a.utm) ["source","medium","campaign","term","content"].forEach(function(k){
       if(typeof a.utm[k]==="string") b.utm[k]=a.utm[k].slice(0,100); });
     b.consentServer = !!a.consentServer;
-    if(Array.isArray(a.serverQueue)) b.serverQueue=a.serverQueue.slice(-200);
+    /* サーバー送信キューは新形式（プレイ終了記録）だけを残す。
+       旧形式の溜め分は「外部へ送らない」と表示していた頃のものなので
+       ここで捨てて、後からまとめて送ることはしない。同意オフなら空。 */
+    if(b.consentServer && Array.isArray(a.serverQueue))
+      b.serverQueue=a.serverQueue.map(sanitizeServerRecord)
+        .filter(function(r){ return !!r; }).slice(-200);
   }
   return base;
 }
@@ -1202,8 +1216,9 @@ function playerName(){
 
 /* ---------- アナリティクス ----------
    GA4へはプレイヤー名を送らない（匿名ID・日時・回数系の集計のみ）。
-   名前入りの記録は、同意オンの場合だけ将来のサーバー送信用キューに溜める。
-   現在はサーバー送信先が未実装のため、そのキューは外部へ送られない。 */
+   名前入りのサーバー記録は、同意オンの場合だけプレイ終了ごとに
+   1件作ってキューに入れ、Firestore REST APIへ送る（下の
+   queueServerPlayRecord / flushServerQueue）。同意オフでは作らない。 */
 var gtagLoaded = false;
 function platformKind(){
   return (window.location && location.protocol==="file:") ? "local" : "web";
@@ -1245,19 +1260,8 @@ function track(eventName, params){
   save.analytics.queue.push({event:eventName, params:merged, ts:now.getTime()});
   if(save.analytics.queue.length>300)
     save.analytics.queue = save.analytics.queue.slice(-300);
-  if(save.analytics.consentServer){
-    /* 将来のサーバー集計用ペイロード（日時・名前・匿名ID・累計回数入り）。
-       送信先未実装のため端末内キューに溜めるだけ。送信したふりはしない。 */
-    save.analytics.serverQueue.push({
-      event:eventName, occurred_at:now.toISOString(),
-      player_name:playerName(), player_id:save.playerId,
-      total_plays:save.analytics.plays, total_wins:save.analytics.wins,
-      session_count:save.analytics.sessions,
-      app_version:VERSION, platform:platformKind(), params:merged
-    });
-    if(save.analytics.serverQueue.length>200)
-      save.analytics.serverQueue = save.analytics.serverQueue.slice(-200);
-  }
+  /* サーバー記録はここでは作らない。プレイ終了ごとに1件だけ
+     queueServerPlayRecord が作る（同意オンの人だけ）。 */
   persist();
   flushAnalytics();
 }
@@ -1318,7 +1322,149 @@ function flushAnalytics(){
     persist();
   }
 }
+
+/* ---------- サーバー記録（同意した人だけ・プレイ終了ごとに1件） ----------
+   記録画面の同意トグル（初期オフ）がオンのときだけ、endBattle から
+   1戦につき1件だけ作る。同意オフでは一切作らない・送らない。
+   試し遊び・超級おためしは player_name を空文字にする（名前を送らない）。
+   送信は Firestore REST API への fetch POST（SDKなし）。
+   オフライン・送信失敗の間は analytics.serverQueue に溜めて、
+   オンライン復帰時・次回起動時・次のプレイ終了時にまとめて送る。
+   どの失敗でもゲームは止めない。 */
+function sanitizeServerRecord(raw){
+  if(!raw || typeof raw!=="object") return null;
+  /* 新形式の必須項目が無いもの（旧キュー等）は送らない */
+  if(typeof raw.played_at!=="string" || isNaN(Date.parse(raw.played_at))) return null;
+  if(raw.result!=="win" && raw.result!=="lose") return null;
+  if(typeof raw.is_trial!=="boolean") return null;
+  function str(v,n){ return typeof v==="string" ? v.slice(0,n) : ""; }
+  function num(v){
+    return (typeof v==="number" && isFinite(v)) ? Math.max(0,Math.floor(v)) : 0;
+  }
+  var rec={
+    player_name: raw.is_trial ? "" : str(raw.player_name,12),
+    anon_id: str(raw.anon_id,64),
+    played_at: new Date(raw.played_at).toISOString(),
+    mode: str(raw.mode,20) || "kana",
+    grade: str(raw.grade,20),
+    enemy_id: str(raw.enemy_id,40),
+    enemy_name: str(raw.enemy_name,40),
+    result: raw.result,
+    lose_reason: str(raw.lose_reason,20),
+    chain: num(raw.chain),
+    max_combo: num(raw.max_combo),
+    hints: num(raw.hints),
+    play_seconds: num(raw.play_seconds),
+    total_plays: num(raw.total_plays),
+    app_version: str(raw.app_version,20),
+    is_trial: raw.is_trial
+  };
+  if(!rec.anon_id || !rec.grade || !rec.enemy_id) return null;
+  return rec;
+}
+function serverRecordPayload(rec){
+  /* Firestore REST形式: 文字列=stringValue、日時=timestampValue（ISO）、
+     整数=integerValue（int64のため文字列）、真偽=booleanValue */
+  function sv(v){ return {stringValue:String(v==null ? "" : v)}; }
+  function iv(v){
+    return {integerValue:String(Math.max(0,Math.floor(Number(v)||0)))};
+  }
+  return {fields:{
+    player_name: sv(rec.player_name),
+    anon_id: sv(rec.anon_id),
+    played_at: {timestampValue:rec.played_at},
+    mode: sv(rec.mode),
+    grade: sv(rec.grade),
+    enemy_id: sv(rec.enemy_id),
+    enemy_name: sv(rec.enemy_name),
+    result: sv(rec.result),
+    lose_reason: sv(rec.lose_reason),
+    chain: iv(rec.chain),
+    max_combo: iv(rec.max_combo),
+    hints: iv(rec.hints),
+    play_seconds: iv(rec.play_seconds),
+    total_plays: iv(rec.total_plays),
+    app_version: sv(rec.app_version),
+    is_trial: {booleanValue:!!rec.is_trial}
+  }};
+}
+function persistServerQueue(){
+  /* 試し遊び中でもサーバー送信キューだけは端末に残す。
+     試し遊びのセーブ本体は書き換えない（exitTrialToHome で
+     キューだけを戻したセーブへ引き継ぐ）。 */
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){}
+}
+var serverFlushInFlight=false;
+function flushServerQueue(){
+  if(serverFlushInFlight) return;
+  if(!save.analytics.consentServer) return; /* 同意オフでは一切送らない */
+  if(!navigator.onLine || typeof fetch!=="function") return;
+  if(!save.analytics.serverQueue.length) return;
+  var rec=save.analytics.serverQueue[0];
+  var body;
+  try{ body=JSON.stringify(serverRecordPayload(rec)); }
+  catch(e){
+    /* 壊れた先頭で詰まらせない */
+    save.analytics.serverQueue.shift();
+    persistServerQueue();
+    flushServerQueue();
+    return;
+  }
+  serverFlushInFlight=true;
+  fetch(SERVER_PLAYS_URL, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:body
+  }).then(function(res){
+    serverFlushInFlight=false;
+    if(res && res.ok){
+      /* 送信中に同意オフでキューが消えていたら、別の件を消さない */
+      if(save.analytics.serverQueue[0]===rec){
+        save.analytics.serverQueue.shift();
+        persistServerQueue();
+      }
+      try{
+        var tab=$("tab-record");
+        if(tab && !tab.classList.contains("hidden")) renderRecord();
+      }catch(e){}
+      flushServerQueue(); /* 次の未送信分へ（同意・オンラインを再確認） */
+    }
+    /* HTTPエラー（ルール未許可など）はキューに残して後で再送する */
+  }).catch(function(){
+    serverFlushInFlight=false; /* 通信失敗もキューに残す。ゲームは止めない */
+  });
+}
+function queueServerPlayRecord(b, won, cause, durationSec, endedAt){
+  try{
+    if(!save.analytics.consentServer) return; /* 同意オフなら一切送らない */
+    var rec=sanitizeServerRecord({
+      player_name: b.trial ? "" : playerName(),
+      anon_id: save.playerId,
+      played_at: endedAt,
+      mode: "kana",
+      grade: b.grade.id,
+      enemy_id: b.enemy.id,
+      enemy_name: b.enemy.name,
+      result: won ? "win" : "lose",
+      lose_reason: won ? "" : (cause || ""),
+      chain: b.chain,
+      max_combo: b.maxCombo,
+      hints: b.hintsUsedBattle,
+      play_seconds: durationSec,
+      total_plays: save.analytics.plays,
+      app_version: VERSION,
+      is_trial: !!b.trial
+    });
+    if(!rec) return;
+    save.analytics.serverQueue.push(rec);
+    if(save.analytics.serverQueue.length>200)
+      save.analytics.serverQueue=save.analytics.serverQueue.slice(-200);
+    persistServerQueue();
+    flushServerQueue();
+  }catch(e){ /* 記録の失敗でゲームを止めない */ }
+}
 window.addEventListener("online", function(){
+  flushServerQueue();
   if(trialMode){ flushTrialAnalytics(); return; }
   flushAnalytics(); flushTrialAnalytics();
 });
@@ -1361,7 +1507,7 @@ $("record-to-save-btn").addEventListener("click", function(){
 });
 document.querySelectorAll("[data-locked-mode]").forEach(function(btn){
   btn.addEventListener("click", function(){
-    $("mode-msg").textContent = btn.dataset.lockedMode+"は近日追加／拡張パック予定です。v1.14は「ひらがな／カタカナ」で遊んでね。";
+    $("mode-msg").textContent = btn.dataset.lockedMode+"は近日追加／拡張パック予定です。v1.15は「ひらがな／カタカナ」で遊んでね。";
     track("locked_mode_tap",{mode:btn.dataset.lockedMode});
   });
 });
@@ -1652,7 +1798,10 @@ function renderRecord(){
     ["初回プレイ", a.firstPlayedAt ? formatDateTime(a.firstPlayedAt) : "まだ"],
     ["名前の設定", save.name.trim() ? "あり（GAへは送りません）" : "なし"],
     ["GA4送信キュー", a.queue.length+"件"+(GA_MEASUREMENT_ID?"":"（測定ID未設定・未送信）")],
-    ["サーバー用キュー", a.serverQueue.length+"件（送信先未実装・未送信）"]
+    ["サーバー記録", a.consentServer
+      ? "同意オン：名前・日時・累計回数・勝敗などを運営のサーバーへ送信（試し遊びでは名前なし）"
+      : "同意オフ：送信しません（オンにした人だけ）"],
+    ["サーバー送信キュー", a.serverQueue.length+"件（オフライン時は溜めて、オンライン復帰時に送ります）"]
   ];
   var ul=$("collected-info"); ul.innerHTML="";
   info.forEach(function(row){
@@ -1663,8 +1812,8 @@ function renderRecord(){
   });
   $("consent-toggle").setAttribute("aria-checked", a.consentServer ? "true" : "false");
   $("consent-status").textContent = a.consentServer
-    ? "同意オン：サーバー送信用キューに "+a.serverQueue.length+"件溜まっています（送信先未実装のため、まだ外部へは送られていません）。"
-    : "同意オフ：名前入りの記録はサーバー用キューに溜めていません。";
+    ? "同意オン：プレイ終了ごとに1件、運営のサーバーへ送ります。未送信は "+a.serverQueue.length+"件です（オフライン時は溜めて、オンライン復帰時に送ります）。試し遊びでは名前を送りません。"
+    : "同意オフ：サーバーへは一切送りません。";
   $("history-count").textContent=save.history.length;
   $("history-total").textContent=a.plays;
   var hl=$("history-list"); hl.innerHTML="";
@@ -1703,12 +1852,15 @@ function formatDateTime(iso){
 }
 $("consent-toggle").addEventListener("click", function(){
   save.analytics.consentServer=!save.analytics.consentServer;
+  if(!save.analytics.consentServer)
+    save.analytics.serverQueue=[]; /* 同意をやめたら未送信分も消して送らない */
   persist();
   track("consent_server_change",{consent:save.analytics.consentServer?1:0});
+  if(save.analytics.consentServer) flushServerQueue();
   renderRecord();
   toast(save.analytics.consentServer
-    ? "同意オンにしたよ（送信先未実装のため、まだ外部へは送られません）"
-    : "同意オフにしたよ");
+    ? "同意オンにしたよ。プレイ終了ごとに名前・日時・記録をサーバーへ送ります"
+    : "同意オフにしたよ。未送信のサーバー記録も消しました");
 });
 function renderSaveSummary(){
   var got=save.defeated.length;
@@ -2455,6 +2607,9 @@ function endBattle(won, cause, detail){
       duration_sec:durationSec, started_at:b.startedAt, ended_at:endedAt,
       streak:displayStreak()});
   }
+  /* サーバー記録：同意オンの人だけ、プレイ終了ごとに1件。
+     試し遊び・超級おためしは名前なし（player_name は空文字）。 */
+  queueServerPlayRecord(b, won, cause, durationSec, endedAt);
   var title=$("result-title"), det=$("result-detail");
   title.textContent=won ? "🎉 "+b.enemy.name+"をたおした！" : "💀 "+b.enemy.name+"に負けた…";
   title.className="r-title "+(won?"win":"lose");
@@ -2566,7 +2721,11 @@ function goHome(targetId){
 }
 function exitTrialToHome(targetId, silent){
   stopTimer();
+  /* 試し遊び中の未送信サーバー記録（同意オンの人だけ）だけは、
+     セーブを戻した後も消さずに引き継いで後で送る */
+  var pendingServerQueue=save.analytics.serverQueue;
   if(trialSaveSnapshot) save=trialSaveSnapshot;
+  save.analytics.serverQueue=pendingServerQueue;
   trialSaveSnapshot=null; trialMode=false; battle=null;
   document.body.classList.remove("trial-active");
   $("trial-banner").classList.add("hidden");
@@ -2577,7 +2736,8 @@ function exitTrialToHome(targetId, silent){
   nameInput.value=save.name;
   $("player-plate").textContent=playerName();
   renderGrades(); renderEnemies(); renderDaily(); renderSaveSummary();
-  flushAnalytics(); flushTrialAnalytics();
+  persist();
+  flushAnalytics(); flushTrialAnalytics(); flushServerQueue();
   if(targetId) $(targetId).scrollIntoView({behavior:"smooth",block:"start"});
   else window.scrollTo({top:0, behavior:"smooth"});
   if(!silent) toast("試し遊び終了。セーブはそのまま残ってるよ");
@@ -2990,6 +3150,7 @@ $("reset-btn").addEventListener("click", function(){
   renderSaveSummary();
   beginSession();
   flushAnalytics();
+  flushServerQueue();
   var shownDate=todayKey();
   setInterval(function(){
     if(todayKey()!==shownDate){ shownDate=todayKey(); renderDaily(); }
